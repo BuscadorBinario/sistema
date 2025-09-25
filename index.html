@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Riesgos Informáticos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Security Mascot */
+        .security-mascot {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px auto;
+            cursor: pointer;
+        }
+
+        .mascot-body {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, #2c5364, #0f4c75);
+            border-radius: 50%;
+            position: relative;
+            margin: 20px auto;
+            border: 3px solid #00f5ff;
+            animation: float 3s ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+
+        .mascot-eyes {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .eye {
+            width: 12px;
+            height: 12px;
+            background: #00f5ff;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .eye::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .mascot-mouth {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 10px;
+            border: 2px solid #00f5ff;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .mascot-shield {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            animation: shield-glow 2s ease-in-out infinite alternate;
+        }
+
+        /* Mascot States */
+        .mascot-typing .eye {
+            animation: blink 0.5s infinite;
+        }
+
+        .mascot-covered .eye {
+            transform: scaleX(0.2);
+            background: #333;
+        }
+
+        .mascot-covered .mascot-body {
+            background: linear-gradient(145deg, #4a4a4a, #2a2a2a);
+            border-color: #666;
+        }
+
+        .mascot-angry .mascot-body {
+            background: linear-gradient(145deg, #ff4444, #cc0000);
+            border-color: #ff0000;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .mascot-angry .eye {
+            background: #ff0000;
+            transform: scaleY(0.5);
+        }
+
+        .mascot-angry .mascot-mouth {
+            border-radius: 20px 20px 0 0;
+            border-top: 2px solid #ff0000;
+            border-bottom: none;
+            transform: translateX(-50%) rotate(180deg);
+        }
+
+        .mascot-happy .mascot-body {
+            background: linear-gradient(145deg, #00ff88, #00cc66);
+            border-color: #00ff88;
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        .mascot-happy .eye {
+            background: #00ff88;
+            animation: sparkle 0.8s ease-in-out;
+        }
+
+        .mascot-happy .mascot-mouth {
+            width: 30px;
+            height: 15px;
+            border-color: #00ff88;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shield-glow {
+            from { filter: drop-shadow(0 0 5px #00f5ff); }
+            to { filter: drop-shadow(0 0 15px #ff00ff); }
+        }
+
+        @keyframes blink {
+            0%, 90% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); filter: brightness(1.5); }
+        }
+
+        /* Login Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .login-header p {
+            color: #8892b0;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .input-container input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-container input:focus {
+            outline: none;
+            border-color: #00f5ff;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-container input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #00f5ff;
+            font-size: 1.1rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8892b0;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: #00f5ff;
+        }
+
+        .login-btn {
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 245, 255, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-error {
+            color: #ff1744;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255, 23, 68, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 23, 68, 0.3);
+            display: none;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .security-tips {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .security-tips h4 {
+            color: #ffc107;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-tips ul {
+            color: #8892b0;
+            font-size: 0.8rem;
+            padding-left: 20px;
+        }
+
+        .security-tips li {
+            margin: 5px 0;
+        }
+
+        /* Main System Styles - keeping all the original styles */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .user-panel {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-welcome {
+            text-align: right;
+        }
+
+        .user-welcome h3 {
+            color: #00f5ff;
+            margin-bottom: 5px;
+        }
+
+        .user-welcome p {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: linear-gradient(45deg, #ff1744, #ff5722);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 23, 68, 0.4);
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px #00f5ff); }
+            to { filter: drop-shadow(0 0 20px #ff00ff); }
+        }
+
+        .subtitle {
+            color: #8892b0;
+            font-size: 1.1rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 245, 255, 0.3);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-section {
+            grid-column: 1 / -1;
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #00f5ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #8892b0;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #00f5ff;
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 245, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .risk-levels {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .risk-level {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .risk-level.critical {
+            background: linear-gradient(45deg, #ff1744, #ff5722);
+        }
+
+        .risk-level.high {
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+        }
+
+        .risk-level.medium {
+            background: linear-gradient(45deg, #ffc107, #ff9800);
+        }
+
+        .risk-level.low {
+            background: linear-gradient(45deg, #4caf50, #8bc34a);
+        }
+
+        .risk-level:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.2);
+        }
+
+        .risk-count {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .risk-label {
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .requests-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .request-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            animation: slideIn 0.5s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .request-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #00f5ff;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .request-id {
+            font-weight: bold;
+            color: #00f5ff;
+        }
+
+        .risk-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .risk-badge.critical { background: #ff1744; }
+        .risk-badge.high { background: #ff9800; }
+        .risk-badge.medium { background: #ffc107; color: #000; }
+        .risk-badge.low { background: #4caf50; }
+
+        .request-details {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+
+        .auto-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #333;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(30px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #00f5ff;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #00f5ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .security-strength {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid #00f5ff;
+        }
+
+        .strength-indicator {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            transition: background 0.3s ease;
+        }
+
+        .strength-bar.active {
+            background: #00f5ff;
+        }
+
+        .strength-bar.medium {
+            background: #ffc107;
+        }
+
+        .strength-bar.strong {
+            background: #4caf50;
+        }
+
+        .login-attempts {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 23, 68, 0.1);
+            border: 1px solid rgba(255, 23, 68, 0.3);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: #ff1744;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .user-panel {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .user-welcome {
+                text-align: center;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .risk-levels {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .risk-level {
+                min-width: 100px;
+                flex: 1;
+            }
+
+            .security-mascot {
+                width: 100px;
+                height: 100px;
+            }
+
+            .mascot-body {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <!-- Security Mascot -->
+                <div class="security-mascot" id="securityMascot">
+                    <div class="mascot-body">
+                        <div class="mascot-eyes">
+                            <div class="eye"></div>
+                            <div class="eye"></div>
+                        </div>
+                        <div class="mascot-mouth"></div>
+                        <div class="mascot-shield"></div>
+                    </div>
+                </div>
+                
+                <h1>Sistema de Seguridad</h1>
+                <p>Guardián Digital Activado</p>
+            </div>
+
+            <form id="loginForm" class="login-form">
+                <div class="input-container">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="username" placeholder="Usuario" required autocomplete="username">
+                </div>
+                
+                <div class="input-container">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="password" placeholder="Contraseña" required autocomplete="current-password">
+                    <i class="fas fa-eye password-toggle" id="passwordToggle"></i>
+                </div>
+                
+                <div class="security-strength" id="securityStrength" style="display: none;">
+                    <small>Fortaleza de la sesión:</small>
+                    <div class="strength-indicator">
+                        <div class="strength-bar"></div>
+                        <div class="strength-bar"></div>
+                        <div class="strength-bar"></div>
+                        <div class="strength-bar"></div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Iniciar Sesión
+                </button>
+                
+                <div id="loginError" class="login-error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="errorMessage">Credenciales incorrectas. El guardián no te reconoce.</span>
+                </div>
+            </form>
+
+            <!-- Security Tips -->
+            <div class="security-tips">
+                <h4>
+                    <i class="fas fa-lightbulb"></i>
+                    Consejos de Seguridad
+                </h4>
+                <ul>
+                    <li>Usa contraseñas únicas y complejas</li>
+                    <li>Habilita la autenticación de dos factores</li>
+                    <li>Mantén tu software actualizado</li>
+                    <li>No compartas tus credenciales</li>
+                    <li>Cierra sesión al terminar</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="login-attempts" id="loginAttempts">
+            <i class="fas fa-exclamation-triangle"></i>
+            Intentos fallidos: <span id="attemptCount">0</span>/5
+        </div>
+    </div>
+
+    <!-- Main System -->
+    <div id="mainSystem" class="hidden">
+        <div class="container">
+            <div class="header">
+                <div class="header-content">
+                    <h1><i class="fas fa-shield-alt"></i> Sistema de Gestión de Riesgos Informáticos</h1>
+                    <p class="subtitle">Monitoreo y control avanzado de amenazas digitales</p>
+                </div>
+                
+                <div class="user-panel">
+                    <div class="user-welcome">
+                        <h3 id="currentUser">Bienvenido</h3>
+                        <p id="userRole">Administrador del Sistema</p>
+                        <p id="sessionTime">Sesión iniciada: <span id="loginTime"></span></p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Formulario -->
+                <div class="card form-section">
+                    <h2 class="form-title">
+                        <i class="fas fa-plus-circle"></i>
+                        Nueva Solicitud de Riesgo
+                    </h2>
+                    <form id="riskForm">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <label for="riskType">Tipo de Riesgo</label>
+                                <select id="riskType" required>
+                                    <option value="">Seleccionar tipo</option>
+                                    <option value="malware">Malware</option>
+                                    <option value="phishing">Phishing</option>
+                                    <option value="ddos">DDoS</option>
+                                    <option value="breach">Violación de Datos</option>
+                                    <option value="ransomware">Ransomware</option>
+                                    <option value="insider">Amenaza Interna</option>
+                                    <option value="social">Ingeniería Social</option>
+                                    <option value="vulnerability">Vulnerabilidad de Sistema</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="severity">Nivel de Severidad</label>
+                                <select id="severity" required>
+                                    <option value="">Seleccionar nivel</option>
+                                    <option value="low">Bajo</option>
+                                    <option value="medium">Medio</option>
+                                    <option value="high">Alto</option>
+                                    <option value="critical">Crítico</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <label for="source">Fuente</label>
+                                <input type="text" id="source" placeholder="Origen del riesgo" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="affectedSystem">Sistema Afectado</label>
+                                <input type="text" id="affectedSystem" placeholder="Sistema o aplicación" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <label for="description">Descripción</label>
+                                <textarea id="description" rows="3" placeholder="Descripción detallada del riesgo" required></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">
+                            <i class="fas fa-paper-plane"></i>
+                            Registrar Solicitud
+                        </button>
+                    </form>
+
+                    <div class="auto-toggle">
+                        <span>Generación Automática:</span>
+                        <div class="toggle-switch" id="autoToggle">
+                            <div class="toggle-slider"></div>
+                        </div>
+                        <span id="autoStatus">Desactivado</span>
+                        <div class="loading-spinner" id="autoLoader" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Niveles de Riesgo -->
+            <div class="card">
+                <h2 class="form-title">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Niveles de Riesgo Actuales
+                </h2>
+                <div class="risk-levels">
+                    <div class="risk-level critical pulse">
+                        <span class="risk-count" id="criticalCount">0</span>
+                        <div class="risk-label">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Crítico
+                        </div>
+                    </div>
+                    <div class="risk-level high">
+                        <span class="risk-count" id="highCount">0</span>
+                        <div class="risk-label">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Alto
+                        </div>
+                    </div>
+                    <div class="risk-level medium">
+                        <span class="risk-count" id="mediumCount">0</span>
+                        <div class="risk-label">
+                            <i class="fas fa-exclamation"></i>
+                            Medio
+                        </div>
+                    </div>
+                    <div class="risk-level low">
+                        <span class="risk-count" id="lowCount">0</span>
+                        <div class="risk-label">
+                            <i class="fas fa-info-circle"></i>
+                            Bajo
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-clipboard-list stat-icon"></i>
+                    <div class="stat-value" id="totalRequests">0</div>
+                    <div class="stat-label">Total Solicitudes</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock stat-icon"></i>
+                    <div class="stat-value" id="todayRequests">0</div>
+                    <div class="stat-label">Hoy</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-chart-line stat-icon"></i>
+                    <div class="stat-value" id="avgPerHour">0</div>
+                    <div class="stat-label">Promedio/Hora</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-fire stat-icon"></i>
+                    <div class="stat-value" id="highPriority">0</div>
+                    <div class="stat-label">Alta Prioridad</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-shield-alt stat-icon"></i>
+                    <div class="stat-value" id="mitigatedThreats">0</div>
+                    <div class="stat-label">Amenazas Mitigadas</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-eye stat-icon"></i>
+                    <div class="stat-value" id="activeScanners">3</div>
+                    <div class="stat-label">Escáneres Activos</div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2 class="form-title">
+                        <i class="fas fa-chart-pie"></i>
+                        Distribución por Severidad
+                    </h2>
+                    <div class="chart-container">
+                        <canvas id="severityChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2 class="form-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Tendencia Temporal
+                    </h2>
+                    <div class="chart-container">
+                        <canvas id="timeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Solicitudes -->
+            <div class="card">
+                <h2 class="form-title">
+                    <i class="fas fa-list"></i>
+                    Solicitudes Recientes
+                    <button class="btn" style="margin-left: auto; padding: 8px 16px;" onclick="exportRequests()">
+                        <i class="fas fa-download"></i>
+                        Exportar
+                    </button>
+                </h2>
+                <div class="requests-list" id="requestsList">
+                    <!-- Las solicitudes se mostrarán aquí dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Panel de Alertas -->
+            <div class="card">
+                <h2 class="form-title">
+                    <i class="fas fa-bell"></i>
+                    Centro de Alertas
+                </h2>
+                <div id="alertsPanel" class="alerts-panel">
+                    <!-- Alertas dinámicas -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">Solicitud registrada exitosamente</span>
+    </div>
+
+    <script>
+        // Variables globales de sesión
+        let currentUser = null;
+        let loginTimestamp = null;
+        let failedAttempts = 0;
+        let isAccountLocked = false;
+        let lockoutTimer = null;
+
+        // Usuarios predefinidos con contraseñas encriptadas
+        const users = {
+            'admin': {
+                password: CryptoJS.SHA256('security123').toString(),
+                role: 'Administrador del Sistema',
+                name: 'Administrador',
+                permissions: ['create', 'read', 'update', 'delete', 'export']
+            },
+            'operator': {
+                password: CryptoJS.SHA256('risk2024').toString(),
+                role: 'Operador de Seguridad',
+                name: 'Operador',
+                permissions: ['create', 'read', 'update']
+            },
+            'analyst': {
+                password: CryptoJS.SHA256('analyze2024').toString(),
+                role: 'Analista de Riesgos',
+                name: 'Analista',
+                permissions: ['create', 'read']
+            }
+        };
+
+        // Datos globales del sistema
+        let requests = [];
+        let requestCounter = 1;
+        let autoGeneration = false;
+        let autoInterval;
+        let severityChart;
+        let timeChart;
+        let hourlyData = Array(24).fill(0);
+        let mitigatedCount = 0;
+
+        // Tipos de riesgo expandidos para generación automática
+        const riskTypes = ['malware', 'phishing', 'ddos', 'breach', 'ransomware', 'insider', 'social', 'vulnerability'];
+        const severityLevels = ['low', 'medium', 'high', 'critical'];
+        const sources = ['Firewall', 'IDS', 'Antivirus', 'Email Gateway', 'Web Filter', 'SIEM', 'EDR', 'SOAR'];
+        const systems = ['Web Server', 'Database', 'Email Server', 'File Server', 'Active Directory', 'ERP', 'CRM', 'VPN'];
+
+        // Mensajes de error personalizados
+        const errorMessages = [
+            'Acceso denegado. El guardián no reconoce tus credenciales.',
+            'Credenciales incorrectas. El escudo digital se mantiene firme.',
+            'Intento de acceso no autorizado detectado.',
+            'Las credenciales proporcionadas no coinciden con nuestros registros.',
+            'Error de autenticación. Verifica tus datos e intenta nuevamente.'
+        ];
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSession();
+            bindEvents();
+            initMascotInteractions();
+            startSystemMonitoring();
+        });
+
+        // Verificar sesión activa
+        function checkSession() {
+            const sessionData = getSessionData();
+            if (sessionData && sessionData.user && sessionData.timestamp) {
+                const sessionAge = Date.now() - sessionData.timestamp;
+                if (sessionAge < 24 * 60 * 60 * 1000) {
+                    loginSuccess(sessionData.user, sessionData.timestamp);
+                    return;
+                }
+            }
+            showLogin();
+        }
+
+        // Mostrar pantalla de login
+        function showLogin() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainSystem').classList.add('hidden');
+            resetMascot();
+        }
+
+        // Inicializar interacciones de la mascota
+        function initMascotInteractions() {
+            const mascot = document.getElementById('securityMascot');
+            const usernameField = document.getElementById('username');
+            const passwordField = document.getElementById('password');
+            const passwordToggle = document.getElementById('passwordToggle');
+
+            // Interacciones con campos de entrada
+            usernameField.addEventListener('focus', () => {
+                mascot.className = 'security-mascot mascot-typing';
+            });
+
+            passwordField.addEventListener('focus', () => {
+                mascot.className = 'security-mascot mascot-covered';
+            });
+
+            usernameField.addEventListener('blur', () => {
+                if (!passwordField.matches(':focus')) {
+                    resetMascot();
+                }
+            });
+
+            passwordField.addEventListener('blur', () => {
+                if (!usernameField.matches(':focus')) {
+                    resetMascot();
+                }
+            });
+
+            // Toggle de contraseña
+            passwordToggle.addEventListener('click', function() {
+                const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordField.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+                
+                if (type === 'text') {
+                    mascot.className = 'security-mascot';
+                } else {
+                    mascot.className = 'security-mascot mascot-covered';
+                }
+            });
+
+            // Clicks en la mascota
+            mascot.addEventListener('click', () => {
+                if (isAccountLocked) {
+                    showNotification('Cuenta bloqueada temporalmente por seguridad', 'error');
+                    mascot.className = 'security-mascot mascot-angry';
+                    setTimeout(resetMascot, 2000);
+                } else {
+                    mascot.className = 'security-mascot mascot-happy';
+                    setTimeout(resetMascot, 1500);
+                }
+            });
+        }
+
+        // Resetear mascota a estado normal
+        function resetMascot() {
+            const mascot = document.getElementById('securityMascot');
+            mascot.className = 'security-mascot';
+        }
+
+        // Manejo del formulario de login
+        function bindEvents() {
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+        }
+
+        // Procesar login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            if (isAccountLocked) {
+                showLoginError('Cuenta bloqueada temporalmente por seguridad.');
+                return;
+            }
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const hashedPassword = CryptoJS.SHA256(password).toString();
+            const mascot = document.getElementById('securityMascot');
+            
+            // Verificar credenciales
+            if (users[username] && users[username].password === hashedPassword) {
+                const timestamp = Date.now();
+                saveSessionData(username, timestamp);
+                
+                // Mascota feliz
+                mascot.className = 'security-mascot mascot-happy';
+                
+                setTimeout(() => {
+                    loginSuccess(username, timestamp);
+                    showNotification('¡Bienvenido al sistema! Guardián activado.', 'success');
+                }, 1000);
+                
+                // Reset intentos fallidos
+                failedAttempts = 0;
+                updateLoginAttempts();
+                
+            } else {
+                handleFailedLogin();
+            }
+        }
+
+        // Manejar login fallido
+        function handleFailedLogin() {
+            const mascot = document.getElementById('securityMascot');
+            failedAttempts++;
+            
+            mascot.className = 'security-mascot mascot-angry';
+            
+            const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+            showLoginError(randomError);
+            
+            updateLoginAttempts();
+            
+            if (failedAttempts >= 5) {
+                lockAccount();
+            }
+            
+            setTimeout(resetMascot, 2000);
+        }
+
+        // Bloquear cuenta temporalmente
+        function lockAccount() {
+            isAccountLocked = true;
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-lock"></i> Cuenta Bloqueada';
+            
+            showNotification('Cuenta bloqueada por 5 minutos debido a intentos fallidos', 'error');
+            
+            lockoutTimer = setTimeout(() => {
+                isAccountLocked = false;
+                failedAttempts = 0;
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión';
+                updateLoginAttempts();
+                showNotification('Cuenta desbloqueada. Puedes intentar nuevamente.', 'info');
+            }, 5 * 60 * 1000); // 5 minutos
+        }
+
+        // Actualizar contador de intentos
+        function updateLoginAttempts() {
+            const attemptsElement = document.getElementById('loginAttempts');
+            const countElement = document.getElementById('attemptCount');
+            
+            if (failedAttempts > 0) {
+                attemptsElement.style.display = 'block';
+                countElement.textContent = failedAttempts;
+            } else {
+                attemptsElement.style.display = 'none';
+            }
+        }
+
+        // Login exitoso
+        function loginSuccess(username, timestamp) {
+            currentUser = users[username];
+            loginTimestamp = timestamp;
+            
+            // Actualizar interfaz de usuario
+            document.getElementById('currentUser').textContent = `Bienvenido, ${currentUser.name}`;
+            document.getElementById('userRole').textContent = currentUser.role;
+            document.getElementById('loginTime').textContent = new Date(timestamp).toLocaleString('es-ES');
+            
+            // Mostrar sistema principal
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainSystem').classList.remove('hidden');
+            
+            // Inicializar sistema
+            initSystem();
+        }
+
+        // Mostrar error de login
+        function showLoginError(message) {
+            const errorElement = document.getElementById('loginError');
+            const messageElement = document.getElementById('errorMessage');
+            messageElement.textContent = message;
+            errorElement.style.display = 'block';
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 4000);
+        }
+
+        // Cerrar sesión
+        function logout() {
+            // Limpiar datos de sesión
+            clearSessionData();
+            currentUser = null;
+            loginTimestamp = null;
+            
+            // Limpiar formularios
+            document.getElementById('loginForm').reset();
+            document.getElementById('username').focus();
+            
+            // Detener generación automática
+            if (autoGeneration) {
+                toggleAutoGeneration();
+            }
+            
+            // Limpiar timers
+            if (lockoutTimer) {
+                clearTimeout(lockoutTimer);
+                lockoutTimer = null;
+            }
+            
+            // Mostrar login
+            showLogin();
+            showNotification('Sesión cerrada correctamente. Guardián en standby.', 'info');
+        }
+
+        // Guardar datos de sesión
+        function saveSessionData(username, timestamp) {
+            const sessionData = { user: username, timestamp: timestamp };
+            window.sessionData = sessionData;
+        }
+
+        // Obtener datos de sesión
+        function getSessionData() {
+            return window.sessionData || null;
+        }
+
+        // Limpiar datos de sesión
+        function clearSessionData() {
+            delete window.sessionData;
+        }
+
+        // Inicializar sistema principal
+        function initSystem() {
+            initCharts();
+            bindSystemEvents();
+            updateStats();
+            initAlerts();
+            showNotification('Sistema de seguridad iniciado. Todos los módulos operativos.', 'success');
+            
+            // Simulación inicial de datos
+            setTimeout(() => {
+                for (let i = 0; i < 8; i++) {
+                    setTimeout(() => {
+                        generateAutoRequest();
+                    }, i * 800);
+                }
+            }, 2000);
+        }
+
+        // Inicializar centro de alertas
+        function initAlerts() {
+            const alertsPanel = document.getElementById('alertsPanel');
+            const alerts = [
+                { type: 'warning', message: 'Detección de tráfico sospechoso en subred 192.168.1.0/24', time: '2 min ago' },
+                { type: 'info', message: 'Actualización de firmas de malware completada', time: '15 min ago' },
+                { type: 'success', message: 'Backup de seguridad completado exitosamente', time: '1 hora ago' }
+            ];
+            
+            alertsPanel.innerHTML = alerts.map(alert => `
+                <div class="alert-item alert-${alert.type}">
+                    <i class="fas fa-${alert.type === 'warning' ? 'exclamation-triangle' : alert.type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                    <div class="alert-content">
+                        <div class="alert-message">${alert.message}</div>
+                        <div class="alert-time">${alert.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Eventos del sistema
+        function bindSystemEvents() {
+            document.getElementById('riskForm').addEventListener('submit', handleFormSubmit);
+            document.getElementById('autoToggle').addEventListener('click', toggleAutoGeneration);
+        }
+
+        // Manejo del formulario
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                id: `REQ-${String(requestCounter).padStart(4, '0')}`,
+                type: document.getElementById('riskType').value,
+                severity: document.getElementById('severity').value,
+                source: document.getElementById('source').value,
+                system: document.getElementById('affectedSystem').value,
+                description: document.getElementById('description').value,
+                timestamp: new Date(),
+                auto: false,
+                user: currentUser.name,
+                status: 'pending'
+            };
+
+            addRequest(formData);
+            document.getElementById('riskForm').reset();
+            showNotification('Solicitud registrada y enviada para análisis', 'success');
+        }
+
+        // Generar solicitud automática
+        function generateAutoRequest() {
+            const severityWeights = { 'low': 50, 'medium': 30, 'high': 15, 'critical': 5 };
+            const randomNum = Math.random() * 100;
+            let severity = 'low';
+            let cumulative = 0;
+            
+            for (const [level, weight] of Object.entries(severityWeights)) {
+                cumulative += weight;
+                if (randomNum <= cumulative) {
+                    severity = level;
+                    break;
+                }
+            }
+
+            const formData = {
+                id: `AUTO-${String(requestCounter).padStart(4, '0')}`,
+                type: riskTypes[Math.floor(Math.random() * riskTypes.length)],
+                severity: severity,
+                source: sources[Math.floor(Math.random() * sources.length)],
+                system: systems[Math.floor(Math.random() * systems.length)],
+                description: generateRiskDescription(),
+                timestamp: new Date(),
+                auto: true,
+                user: 'Sistema de Monitoreo',
+                status: Math.random() > 0.7 ? 'mitigated' : 'pending'
+            };
+
+            addRequest(formData);
+            
+            if (formData.status === 'mitigated') {
+                mitigatedCount++;
+                document.getElementById('mitigatedThreats').textContent = mitigatedCount;
+            }
+            
+            showNotification(`Nueva amenaza ${formData.severity} detectada automáticamente`, 'warning');
+        }
+
+        // Generar descripción realista de riesgo
+        function generateRiskDescription() {
+            const descriptions = [
+                'Detección de comportamiento anómalo en el tráfico de red',
+                'Intento de acceso no autorizado desde IP externa',
+                'Archivo sospechoso identificado en el sistema de correo',
+                'Actividad inusual detectada en cuentas de usuario',
+                'Patrón de comunicación sospechoso con servidores externos',
+                'Elevación de privilegios no autorizada detectada',
+                'Tentativa de exfiltración de datos identificada',
+                'Vulnerabilidad crítica detectada en servicios expuestos'
+            ];
+            return descriptions[Math.floor(Math.random() * descriptions.length)];
+        }
+
+        // Agregar solicitud
+        function addRequest(data) {
+            requests.unshift(data);
+            requestCounter++;
+            
+            updateRequestsList();
+            updateCounters();
+            updateCharts();
+            updateStats();
+            updateHourlyData();
+        }
+
+        // Actualizar lista de solicitudes
+        function updateRequestsList() {
+            const container = document.getElementById('requestsList');
+            container.innerHTML = '';
+
+            requests.slice(0, 12).forEach((request, index) => {
+                const item = document.createElement('div');
+                item.className = 'request-item';
+                item.style.animationDelay = `${index * 0.1}s`;
+                
+                const statusIcon = request.status === 'mitigated' ? 'fa-shield-alt' : 'fa-clock';
+                const statusColor = request.status === 'mitigated' ? '#4caf50' : '#ffc107';
+                
+                item.innerHTML = `
+                    <div class="request-header">
+                        <span class="request-id">
+                            <i class="fas fa-${request.auto ? 'robot' : 'user'}"></i>
+                            ${request.id}
+                        </span>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <i class="fas ${statusIcon}" style="color: ${statusColor};" title="${request.status}"></i>
+                            <span class="risk-badge ${request.severity}">${getSeverityText(request.severity)}</span>
+                        </div>
+                    </div>
+                    <div class="request-details">
+                        <strong>${getRiskTypeText(request.type)}</strong> - ${request.system}<br>
+                        <small style="color: #8892b0;">${request.description}</small><br>
+                        <small>
+                            <i class="fas fa-clock"></i> ${formatTime(request.timestamp)} | 
+                            <i class="fas fa-source"></i> ${request.source} | 
+                            <i class="fas fa-user"></i> ${request.user}
+                        </small>
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Exportar solicitudes (solo para usuarios con permisos)
+        function exportRequests() {
+            if (!currentUser.permissions.includes('export')) {
+                showNotification('No tienes permisos para exportar datos', 'error');
+                return;
+            }
+            
+            const csvContent = "data:text/csv;charset=utf-8," + 
+                "ID,Tipo,Severidad,Sistema,Fuente,Usuario,Fecha,Estado\n" +
+                requests.map(r => 
+                    `${r.id},${getRiskTypeText(r.type)},${getSeverityText(r.severity)},${r.system},${r.source},${r.user},${r.timestamp.toISOString()},${r.status}`
+                ).join("\n");
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `risk_report_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Reporte exportado exitosamente', 'success');
+        }
+
+        // Monitoreo del sistema
+        function startSystemMonitoring() {
+            setInterval(() => {
+                // Simular actividad del sistema
+                const activeScanners = 3 + Math.floor(Math.random() * 3);
+                document.getElementById('activeScanners').textContent = activeScanners;
+                
+                // Actualizar tiempo de sesión
+                if (loginTimestamp) {
+                    const sessionDuration = Math.floor((Date.now() - loginTimestamp) / 1000 / 60);
+                    const sessionInfo = document.getElementById('sessionTime');
+                    if (sessionInfo) {
+                        sessionInfo.innerHTML = `Sesión: ${sessionDuration} min | Iniciada: <span id="loginTime">${new Date(loginTimestamp).toLocaleString('es-ES')}</span>`;
+                    }
+                }
+            }, 30000); // Cada 30 segundos
+        }
+
+        // Resto de funciones sin cambios significativos...
+        function updateCounters() {
+            const counts = {
+                critical: requests.filter(r => r.severity === 'critical').length,
+                high: requests.filter(r => r.severity === 'high').length,
+                medium: requests.filter(r => r.severity === 'medium').length,
+                low: requests.filter(r => r.severity === 'low').length
+            };
+
+            document.getElementById('criticalCount').textContent = counts.critical;
+            document.getElementById('highCount').textContent = counts.high;
+            document.getElementById('mediumCount').textContent = counts.medium;
+            document.getElementById('lowCount').textContent = counts.low;
+        }
+
+        function updateStats() {
+            const now = new Date();
+            const today = requests.filter(r => {
+                const reqDate = new Date(r.timestamp);
+                return reqDate.toDateString() === now.toDateString();
+            });
+
+            const highPriority = requests.filter(r => r.severity === 'critical' || r.severity === 'high');
+
+            document.getElementById('totalRequests').textContent = requests.length;
+            document.getElementById('todayRequests').textContent = today.length;
+            document.getElementById('highPriority').textContent = highPriority.length;
+
+            const avgPerHour = requests.length > 0 ? (requests.length / Math.max(1, Math.ceil((now - new Date(requests[requests.length - 1].timestamp)) / (1000 * 60 * 60)))).toFixed(1) : 0;
+            document.getElementById('avgPerHour').textContent = avgPerHour;
+        }
+
+        function updateHourlyData() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            hourlyData[currentHour]++;
+        }
+
+        function toggleAutoGeneration() {
+            autoGeneration = !autoGeneration;
+            const toggle = document.getElementById('autoToggle');
+            const status = document.getElementById('autoStatus');
+            const loader = document.getElementById('autoLoader');
+
+            if (autoGeneration) {
+                toggle.classList.add('active');
+                status.textContent = 'Activado';
+                loader.style.display = 'inline-block';
+                autoInterval = setInterval(generateAutoRequest, 8000);
+                showNotification('Sistema de detección automática activado', 'info');
+            } else {
+                toggle.classList.remove('active');
+                status.textContent = 'Desactivado';
+                loader.style.display = 'none';
+                clearInterval(autoInterval);
+                showNotification('Sistema de detección automática pausado', 'warning');
+            }
+        }
+
+        function initCharts() {
+            const severityCtx = document.getElementById('severityChart').getContext('2d');
+            severityChart = new Chart(severityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Crítico', 'Alto', 'Medio', 'Bajo'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: ['#ff1744', '#ff9800', '#ffc107', '#4caf50'],
+                        borderWidth: 2,
+                        borderColor: 'rgba(255, 255, 255, 0.1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#fff', padding: 20 }
+                        }
+                    }
+                }
+            });
+
+            const timeCtx = document.getElementById('timeChart').getContext('2d');
+            timeChart = new Chart(timeCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                    datasets: [{
+                        label: 'Solicitudes por Hora',
+                        data: hourlyData,
+                        borderColor: '#00f5ff',
+                        backgroundColor: 'rgba(0, 245, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#00f5ff',
+                        pointBorderColor: '#fff',
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            labels: { color: '#fff' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            const counts = [
+                requests.filter(r => r.severity === 'critical').length,
+                requests.filter(r => r.severity === 'high').length,
+                requests.filter(r => r.severity === 'medium').length,
+                requests.filter(r => r.severity === 'low').length
+            ];
+            severityChart.data.datasets[0].data = counts;
+            severityChart.update('none');
+
+            timeChart.data.datasets[0].data = [...hourlyData];
+            timeChart.update('none');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+            
+            const colors = {
+                'success': 'linear-gradient(45deg, #4caf50, #8bc34a)',
+                'warning': 'linear-gradient(45deg, #ff9800, #ffc107)',
+                'error': 'linear-gradient(45deg, #ff1744, #ff5722)',
+                'info': 'linear-gradient(45deg, #00f5ff, #ff00ff)'
+            };
+            
+            notification.style.background = colors[type] || colors.info;
+            text.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        function getSeverityText(severity) {
+            const map = {
+                'critical': 'Crítico',
+                'high': 'Alto', 
+                'medium': 'Medio',
+                'low': 'Bajo'
+            };
+            return map[severity] || severity;
+        }
+
+        function getRiskTypeText(type) {
+            const map = {
+                'malware': 'Malware',
+                'phishing': 'Phishing',
+                'ddos': 'Ataque DDoS',
+                'breach': 'Violación de Datos',
+                'ransomware': 'Ransomware',
+                'insider': 'Amenaza Interna',
+                'social': 'Ingeniería Social',
+                'vulnerability': 'Vulnerabilidad'
+            };
+            return map[type] || type;
+        }
+
+        function formatTime(timestamp) {
+            return new Date(timestamp).toLocaleString('es-ES', {
+                hour: '2-digit',
+                minute: '2-digit',
+                day: '2-digit',
+                month: '2-digit',
+                second: '2-digit'
+            });
+        }
+    </script>
+
+    <!-- Estilos adicionales para alertas -->
+    <style>
+        .alerts-panel {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .alert-warning {
+            background: rgba(255, 152, 0, 0.1);
+            border-left-color: #ff9800;
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.1);
+            border-left-color: #4caf50;
+        }
+
+        .alert-info {
+            background: rgba(0, 245, 255, 0.1);
+            border-left-color: #00f5ff;
+        }
+
+        .alert-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-message {
+            color: #fff;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .alert-time {
+            color: #8892b0;
+            font-size: 0.8rem;
+        }
+
+        .alert-item i {
+            margin-top: 2px;
+            font-size: 1.1rem;
+        }
+
+        .alert-warning i {
+            color: #ff9800;
+        }
+
+        .alert-success i {
+            color: #4caf50;
+        }
+
+        .alert-info i {
+            color: #00f5ff;
+        }
+
+        /* Mejoras responsivas */
+        @media (max-width: 992px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-card {
+                padding: 30px;
+                margin: 10px;
+            }
+            
+            .security-mascot {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .mascot-body {
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        /* Efectos de hover mejorados */
+        .card:hover .form-title {
+            color: #ff00ff;
+            transition: color 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            color: #ff00ff;
+            transform: scale(1.1);
+            transition: all 0.3s ease;
+        }
+
+        /* Animaciones de entrada mejoradas */
+        @keyframes slideInFromLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .request-item:nth-child(odd) {
+            animation: slideInFromLeft 0.6s ease-out;
+        }
+
+        /* Indicadores de estado */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-pending {
+            background: #ffc107;
+            animation: pulse 2s infinite;
+        }
+
+        .status-mitigated {
+            background: #4caf50;
+        }
+
+        .status-investigating {
+            background: #ff9800;
+            animation: blink 1.5s infinite;
+        }
+
+        /* Tooltips personalizados */
+        [data-tooltip] {
+            position: relative;
+            cursor: help;
+        }
+
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 1000;
+            animation: fadeInUp 0.3s ease;
+        }
+    </style>
+</body>
+</html>
